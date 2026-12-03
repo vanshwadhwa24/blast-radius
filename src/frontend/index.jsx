@@ -12,6 +12,7 @@ const App = () => {
   const [key, setKey] = useState(null);
   const [posted, setPosted] = useState(false);
   const [busy, setBusy] = useState(false);
+  const showSample = () => invoke('sample').then(setD);
 
   useEffect(() => {
     view.getContext().then((ctx) => {
@@ -42,7 +43,17 @@ const App = () => {
           <Text>{d.note}</Text>
         </SectionMessage>
       )}
-      {d.findings.length === 0 && <Text>No linked issues, past incidents or decisions found for this change.</Text>}
+      {d.sample && (
+        <SectionMessage appearance="information" title="Sample dossier">
+          <Text>This is example data showing what a HIGH result looks like. It is not read from your site.</Text>
+        </SectionMessage>
+      )}
+      {d.findings.length === 0 && (
+        <Stack space="space.100">
+          <Text>No linked issues, past incidents or decisions found for this change.</Text>
+          <Button onClick={showSample}>See a sample dossier</Button>
+        </Stack>
+      )}
       {d.findings.map((x, i) => (
         <Box key={i}>
           <Inline space="space.075" alignBlock="center">
@@ -65,7 +76,7 @@ const App = () => {
       )}
       {d.gaps.map((g, i) => <Text key={i}>Gap: {g}</Text>)}
       <Inline space="space.100">
-        <Button appearance="primary" isDisabled={posted || busy} onClick={post}>
+        <Button appearance="primary" isDisabled={posted || busy || d.sample} onClick={post}>
           {posted ? 'Posted to issue' : 'Post dossier to issue'}
         </Button>
       </Inline>

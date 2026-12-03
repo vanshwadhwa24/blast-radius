@@ -1,8 +1,11 @@
 # Judge setup guide
 
-Demo video: https://youtu.be/P0ZLgUeNjaY
+Demo video: https://youtu.be/UT4lCg6HcPY
 
-## Best way to try it: the Rovo demo site
+## Try it on your own site
+Install with the installation link from the Devpost submission. Open any Jira issue, use the gear button on the issue layout and add "Blast Radius". On a site with no incident history, click "See a sample dossier" to preview a HIGH result built from clearly labelled example data (nothing is read or written). The demo sites below belong to the author and are single-user, so they are for reference only; the video shows them.
+
+## Reference: the Rovo demo site
 https://one-atlas-mnok.atlassian.net (Atlassian demo site with Rovo, active until 2027-03-03). The app is installed on Jira and Confluence. Jira project `BLAST` (Payments Platform) holds 10 issues, and Confluence space `ENG` holds the runbooks and ADRs.
 
 - Open `BLAST-7`: expected HIGH risk, linked to past incidents, with owners and Confluence citations. If the panel is not on the issue view, use the gear button on the issue layout and enable "Blast Radius".
