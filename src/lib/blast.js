@@ -57,7 +57,7 @@ export async function assess(issueKey) {
   const findings = [];
   const key = String(issueKey || '').trim().toUpperCase();
   if (!/^[A-Z][A-Z0-9_]+-\d+$/.test(key)) {
-    return { ok: false, error: `"${issueKey}" is not a Jira issue key like PAY-5.` };
+    return { ok: false, error: `"${issueKey}" is not a Jira issue key like ABC-123.` };
   }
 
   // Source 1: the issue itself.
@@ -121,8 +121,13 @@ export async function assess(issueKey) {
     const terms = [...words, ...components.map((c) => c.toLowerCase())].slice(0, 6);
     if (!terms.length) return [];
     const cql = `type = page AND (${terms.map((t) => `text ~ "${esc(t)}"`).join(' OR ')})`;
-    const r = await confluence(`/wiki/rest/api/search?cql=${encodeURIComponent(cql)}&limit=6&excerpt=highlight`);
-    return r.results || [];
+    const r = await confluence(`/wiki/rest/api/search?cql=${encodeURIComponent(cql)}&limit=12&excerpt=highlight`);
+    // Keep only pages that match a component name or at least two distinct terms.
+    return (r.results || []).filter((p) => {
+      const hay = `${(p.content && p.content.title) || p.title || ''} ${p.excerpt || ''}`.toLowerCase();
+      const hit = terms.filter((x) => hay.includes(x));
+      return components.some((c) => hay.includes(c.toLowerCase())) || hit.length >= 2;
+    });
   }, coverage, []);
   for (const p of pages.slice(0, 4)) {
     const title = (p.content && p.content.title) || p.title;

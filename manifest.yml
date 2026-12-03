@@ -8,16 +8,16 @@ modules:
       render: native
       title: Blast Radius
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
-  # 2. Rovo agent: ask "what is the blast radius of PAY-12?" in Rovo chat.
+  # 2. Rovo agent: ask "what is the blast radius of BLAST-7?" in Rovo chat.
   rovo:agent:
     - key: blast-radius-agent
       name: Blast Radius
       description: Tells you what a planned change can break, before it ships. Every line is cited to a Jira issue or Confluence page.
       prompt: resource:agent-prompt;prompts/agent.txt
       conversationStarters:
-        - What is the blast radius of PAY-5?
-        - Who owns the code area touched by PAY-7?
-        - Is it safe to ship PAY-9 this week?
+        - What is the blast radius of BLAST-5?
+        - Who owns the code area touched by BLAST-7?
+        - Is it safe to ship BLAST-9 this week?
       actions:
         - assess-blast-radius
         - find-owners
@@ -42,7 +42,7 @@ modules:
           title: Issue key
           type: string
           required: true
-          description: "The Jira issue key of the planned change, for example PAY-5"
+          description: "The Jira issue key of the planned change, for example BLAST-5"
     - key: find-owners
       name: Find owners
       function: ownersAction
@@ -55,7 +55,7 @@ modules:
           title: Issue key
           type: string
           required: true
-          description: "The Jira issue key, for example PAY-5"
+          description: "The Jira issue key, for example BLAST-5"
   function:
     - key: resolver
       handler: index.handler
