@@ -1,0 +1,83 @@
+modules:
+  # 1. Issue panel: the dossier shows up on every Jira issue.
+  jira:issuePanel:
+    - key: blast-radius-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Blast Radius
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  # 2. Rovo agent: ask "what is the blast radius of PAY-12?" in Rovo chat.
+  rovo:agent:
+    - key: blast-radius-agent
+      name: Blast Radius
+      description: Tells you what a planned change can break, before it ships. Every line is cited to a Jira issue or Confluence page.
+      prompt: resource:agent-prompt;prompts/agent.txt
+      conversationStarters:
+        - What is the blast radius of PAY-5?
+        - Who owns the code area touched by PAY-7?
+        - Is it safe to ship PAY-9 this week?
+      actions:
+        - assess-blast-radius
+        - find-owners
+  # 3. Rovo MCP: coding agents (Claude Code, Cursor...) call these tools before editing code.
+  rovo:mcp:
+    - key: blast-radius-mcp
+      name: Blast Radius
+      tools:
+        - assess-blast-radius
+        - find-owners
+  action:
+    - key: assess-blast-radius
+      name: Assess blast radius
+      function: assessAction
+      actionVerb: GET
+      description: >
+        Walks from a Jira issue key to linked issues, past incidents, related
+        Confluence decisions and likely owners. Returns a risk level and every
+        finding with a source link. Reports which sources could not be read.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: "The Jira issue key of the planned change, for example PAY-5"
+    - key: find-owners
+      name: Find owners
+      function: ownersAction
+      actionVerb: GET
+      description: >
+        Returns the people who most often worked on past issues touching the
+        same components and labels as the given Jira issue.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: "The Jira issue key, for example PAY-5"
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: assessAction
+      handler: index.assessAction
+    - key: ownersAction
+      handler: index.ownersAction
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  - key: agent-prompt
+    path: src
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - search:confluence
+    - read:confluence-content.summary
+    - read:page:confluence
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/87ddd27e-5a6f-48be-9f4e-8e5cd89a9f01
